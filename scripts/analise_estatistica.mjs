@@ -208,7 +208,7 @@ function brunnerMunzel(x, y) {
     total++;
     if (Math.abs(estat(g1, g2).W) >= Math.abs(obs.W) - 1e-9) extremos++;
   }
-  return { p: extremos / total, A: obs.A };
+  return { p: extremos / total, A: obs.A, W: obs.W };
 }
 
 // Limiares de Vargha e Delaney (2000) para |A-0.5|: 0.06 / 0.14 / 0.21.
@@ -261,7 +261,7 @@ assert(Math.abs(mannWhitney([1, 2, 3], [4, 5, 6]).p - 0.1) < 1e-9);
 const f = (v, c = 4) => (Number.isFinite(v) ? v.toFixed(c) : "");
 const exp = (v) => (Number.isFinite(v) ? v.toExponential(3) : "");
 const cab = "par,cenario,metrica,n_webgl,n_webgpu,media_webgl,media_webgpu,dif,dif_pct,t,gl,p_welch,ic95_lo,ic95_hi,d_cohen,g_hedges,p_mannwhitney,metodo_mw,"
-  + "p_brunner_munzel,familia,p_bm_holm,p_welch_holm,a12,cliff_delta,magnitude_a12,ic_boot_lo,ic_boot_hi,p_pareado,n_pares,pares_webgpu_maior,dif_pareada_media";
+  + "p_brunner_munzel,familia,p_bm_holm,p_welch_holm,a12,cliff_delta,magnitude_a12,ic_boot_lo,ic_boot_hi,p_pareado,n_pares,pares_webgpu_maior,dif_pareada_media,w_brunner_munzel";
 const rng = mulberry32(20260101);
 const linhas = [];
 for (const [gl, gpu] of PARES) {
@@ -277,7 +277,7 @@ for (const [gl, gpu] of PARES) {
         ini: [`${gpu}_vs_${gl}`, rotulo, metrica, r.n1, r.n2, f(r.m1), f(r.m2), f(r.dif), f(r.pct, 2)],
         welch: welchOk ? [f(r.t, 3), f(r.df, 2), exp(r.p), f(r.ic_lo), f(r.ic_hi), f(r.d, 3), f(r.g, 3), exp(r.mw.p), r.mw.metodo]
           : ["", "", "", "", "", "", "", "", "sem_variancia"],
-        robusto: [f(bm.A, 3), f(2 * bm.A - 1, 3), magnitudeA12(bm.A), f(blo), f(bhi), exp(pa.p), pa.n, pa.maior, f(pa.media)],
+        robusto: [f(bm.A, 3), f(2 * bm.A - 1, 3), magnitudeA12(bm.A), f(blo), f(bhi), exp(pa.p), pa.n, pa.maior, f(pa.media), Number.isFinite(bm.W) ? f(bm.W, 3) : (bm.W > 0 ? "Inf" : "-Inf")],
       });
     }
   }

@@ -27,3 +27,5 @@ dist-ssr
 # CenarioBistroD.glb via gltf-transform. Não é usado por nenhum modo de
 # renderização e não precisa ficar versionado.
 public/bistro_exterior_base.glb
+
+__pycache__/

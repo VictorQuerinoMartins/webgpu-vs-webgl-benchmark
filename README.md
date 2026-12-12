@@ -134,7 +134,7 @@ resultados/
 ├── spotcheck_vram/                                             # verificação pontual de VRAM por processo (fora do dataset oficial)
 └── conclusões/
     ├── *.md                                                    # análises e documentos de texto (não gerados por script)
-    └── dados-gerados/                                          # CSV, tabela e comparações de deriva térmica, recriados por script
+    └── dados-gerados_sem_vsync/                                       # CSV, tabela e comparações de deriva térmica, recriados por script
 ```
 
 ---

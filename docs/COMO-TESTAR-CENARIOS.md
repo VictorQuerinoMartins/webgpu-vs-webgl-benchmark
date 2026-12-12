@@ -140,7 +140,7 @@ Exemplos:
 | `resultados/raw-webgl/` | Ensaios WebGL-RAW |
 | `resultados/raw-webgpu/` | Ensaios WebGPU-RAW |
 | `resultados/conclusões/*.md` | Análises e textos (escritos à mão, não gerados por script) |
-| `resultados/conclusões/dados-gerados/` | CSV, tabela e comparações de deriva térmica (recriados por script) |
+| `resultados/conclusões/dados-gerados_sem_vsync/` | CSV, tabela e comparações de deriva térmica (recriados por script) |
 
 ---
 
