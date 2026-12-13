@@ -72,7 +72,7 @@ Comparar RAW-vs-completo é o que permite atribuir corretamente uma diferença d
 ### Pré-requisitos
 
 - [Node.js](https://nodejs.org/)
-- Google Chrome instalado (a coleta usa o canal `chrome` real do sistema, não o Chromium do Playwright — necessário para respeitar a preferência de GPU dedicada configurada no Windows)
+- Microsoft Edge (ou Google Chrome) instalado. A coleta usa o navegador real do sistema, para respeitar a preferência de GPU dedicada do Windows
 - GPU NVIDIA dedicada, se quiser as métricas de Green IT (`nvidia-smi` no PATH)
 
 ### Instalação
@@ -96,7 +96,7 @@ Abre em `http://localhost:5173`. Parâmetros de URL: `?api=webgl|webgpu&cenario=
 Com `npm run dev` rodando em outro terminal:
 
 ```bash
-npm run coletar -- --modos webgl,webgpu,webgl-raw,webgpu-raw --cenarios a,b,c,d,n500,n2000,n5000 --repeticoes 3
+npm run coletar -- --modos webgl,webgpu,webgl-raw,webgpu-raw --cenarios a,b,c,d,n500,n2000,n5000 --repeticoes 3 --sem-vsync --canal msedge
 ```
 
 Mede **todas** as métricas das duas tabelas acima automaticamente, sem intervenção manual. Principais *flags*:
@@ -105,6 +105,7 @@ Mede **todas** as métricas das duas tabelas acima automaticamente, sem interven
 |---|---|
 | `--modos` / `--cenarios` / `--repeticoes` | Quais combinações rodar e quantas vezes |
 | `--intervalo-blocos <min>` | Pausa de N minutos entre rodadas, para dar tempo de recuperação térmica em lotes longos |
+| `--sem-vsync` / `--canal msedge` | Condições do dataset oficial (sem vsync, no Edge; o padrão é `chrome`) |
 | `--sem-randomizar` | Desativa a randomização em blocos (ordem sequencial) |
 | `--sem-metricas-gpu` | Desativa a captura de potência/VRAM/clock (para máquinas sem GPU NVIDIA) |
 | `--sem-aquecimento` | Pula o ensaio de aquecimento descartado |
@@ -117,7 +118,7 @@ Mede **todas** as métricas das duas tabelas acima automaticamente, sem interven
 |---|---|
 | `scripts/automatizar_coleta.mjs` (`npm run coletar`) | Orquestra a coleta oficial completa via Playwright |
 | `scripts/analisar_energia.mjs` (`npm run analisar-energia`) | Correlaciona um relatório de ensaio com o log de potência, calculando Green IT, VRAM, temperatura e clock/*throttling* |
-| `scripts/consolidar_medias.mjs` | Agrega todas as repetições de `resultados/` numa única planilha CSV por combinação modo×cenário |
+| `scripts/consolidar_medias.mjs` | Agrega todas as repetições de `resultados_sem_vsync/` numa única planilha CSV por combinação modo×cenário |
 | `scripts/gerar_tabela_txt.mjs` | Gera tabelas de texto prontas para colar na monografia a partir do CSV consolidado |
 | `scripts/gerar_graficos.py` | Gera as figuras (Frame Time, VRAM, Frames/Watt etc.) em estilo de artigo científico |
 | `scripts/extrair_objeto.mjs` | Extrai e poda um objeto isolado de um GLB maior (usado para gerar `vespa.glb`) |
@@ -128,10 +129,9 @@ Mede **todas** as métricas das duas tabelas acima automaticamente, sem interven
 ## 📁 Estrutura de Resultados
 
 ```
+resultados_sem_vsync/<modo>/ensaioN/                           # relatórios brutos (dataset oficial)
 resultados/
-├── threejs-webgl/, threejs-webgpu/, raw-webgl/, raw-webgpu/   # relatórios brutos por modo, organizados em ensaioN/
-├── power_logs/                                                 # logs de potência/VRAM/temperatura/clock do nvidia-smi
-├── spotcheck_vram/                                             # verificação pontual de VRAM por processo (fora do dataset oficial)
+├── power_logs_sem_vsync/                                       # logs de potência/VRAM/temperatura/clock do nvidia-smi
 └── conclusões/
     ├── *.md                                                    # análises e documentos de texto (não gerados por script)
     └── dados-gerados_sem_vsync/                                       # CSV, tabela e comparações de deriva térmica, recriados por script
@@ -142,8 +142,6 @@ resultados/
 ## 📚 Documentação Adicional
 
 - [`RULES.md`](RULES.md) — requisitos pra rodar (navegador, GPU) e o que não alterar sem cuidado se for clonar/contribuir.
-- [`docs/COMO-TESTAR-CENARIOS.md`](docs/COMO-TESTAR-CENARIOS.md) — guia operacional completo de cada cenário e modo.
-- [`docs/CHANGES-LOG.md`](docs/CHANGES-LOG.md) — histórico cronológico de toda modificação feita no projeto, com o quê e o porquê.
 
 ---
 
@@ -152,5 +150,5 @@ resultados/
 - **Vite** — *bundler* e servidor de desenvolvimento
 - **Three.js `0.185.1`** — `WebGLRenderer` e `WebGPURenderer`, versão travada para reprodutibilidade
 - **WebGL2** / **WebGPU** puros — nos dois modos RAW (grupo de controle)
-- **Playwright** (`playwright-core`) — automação da coleta via Chrome real
+- **Playwright** (`playwright-core`) — automação da coleta no navegador real (Edge no dataset oficial)
 - **@gltf-transform** — preparação e compressão Draco dos modelos `.glb`
